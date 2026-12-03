@@ -21,7 +21,7 @@
 - Frontend: <https://github.com/devops-fundamentals-templates/react>
 - Backend: <https://github.com/devops-fundamentals-templates/python-backend>
 
-Код виконаного завдання — у підмодулі [`7_devops_task_api`](../7_devops_task_api) (репозиторій <https://github.com/borisme78/devops-api-task>).
+Код виконаного завдання — у підмодулі [`07_devops_task_api`](../07_devops_task_api) (репозиторій <https://github.com/borisme78/devops-api-task>).
 
 ---
 
