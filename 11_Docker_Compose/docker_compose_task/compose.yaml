@@ -1,0 +1,27 @@
+name: products-app
+
+services:
+  backend:
+    container_name: backend
+    image: backend:latest
+    build: ./python-backend
+    ports:
+      - "127.0.0.1:8000:5000"
+    environment:
+      DATABASE_PATH: /data/products.db
+    volumes:
+      - products_data:/data
+
+  frontend:
+    container_name: frontend
+    image: frontend:latest
+    build: ./react
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      REACT_APP_BASE_URL: http://127.0.0.1:8000/api
+    depends_on:
+      - backend
+
+volumes:
+  products_data:
