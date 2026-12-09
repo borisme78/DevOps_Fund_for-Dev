@@ -438,7 +438,76 @@ jobs:
 
 Якщо крок завершується з помилкою, потрібно розкрити його лог і знайти причину. Зелене завершення workflow підтверджує успіх налаштованих перевірок; воно не гарантує, що в проєкті взагалі є тести або що вони охоплюють усі вимоги.
 
-## 13. Неточності та застарілі твердження презентації
+## 13. Приклад Build and Deploy Pipeline з поясненнями
+
+Додатковий приклад для Node.js-проєкту: запуск після push у `main` або вручну, встановлення залежностей, тести, збирання та копіювання результату на staging-сервер через SSH. Файл workflow можна розмістити в `.github/workflows/build-deploy.yml` відповідного проєкту.
+
+Нижче наведено наданий приклад із коментарями. Він передбачає `package-lock.json`, скрипти `test` і `build` у `package.json` та результат збирання в `dist/`. Передавання файлів між jobs потрібно додати окремо — пояснення після YAML.
+
+```yaml
+name: Build and Deploy Pipeline # Назва workflow у вкладці Actions в інтерфейсі GitHub
+
+on: # Блок подій-тригерів, які запускають цей workflow
+  push: # Запускати workflow при події push
+    branches: [ main ] # Обмеження: лише при push у гілку main
+  workflow_dispatch: # Дозволяє запускати workflow вручну з інтерфейсу GitHub, API або CLI
+
+jobs: # Кореневий блок усіх завдань (jobs) у цьому workflow
+  build: # Унікальний ідентифікатор (ID) першої job: build
+    runs-on: ubuntu-latest # Тип runner: віртуальна машина з Ubuntu
+    outputs: # Вихідні значення job, доступні іншим jobs через needs.build.outputs
+      build_status: ${{ steps.summary.outputs.status }} # Значення status з кроку з id: summary
+    steps: # Послідовні кроки на одному runner у спільній робочій директорії
+      - name: Checkout code # Назва першого кроку в логах GitHub Actions
+        uses: actions/checkout@v4 # Отримує код репозиторію на runner (версія action v4)
+
+      - name: Setup Node.js # Налаштування середовища Node.js
+        uses: actions/setup-node@v4 # Викликає офіційний action налаштування Node.js
+        with: # Вхідні параметри action
+          node-version: '20' # Версія Node.js — 20
+          cache: 'npm' # Кешує дані npm для пришвидшення наступних встановлень
+
+      - name: Install dependencies and test # Встановлення залежностей і запуск тестів
+        run: | # Багаторядковий shell-скрипт; | зберігає переноси рядків
+          npm ci # Відтворювано встановлює залежності відповідно до package-lock.json
+          npm test # Запускає тестовий скрипт; помилка тестів робить крок і job неуспішними
+
+      - name: Build application # Збирання застосунку
+        run: npm run build # Виконує скрипт build, який у цьому прикладі має створити dist/
+
+      - name: Set job output # Запис вихідного значення кроку
+        id: summary # ID кроку для звернення через steps.summary
+        run: echo "status=ready" >> "$GITHUB_OUTPUT" # Записує status=ready у файл виходів GitHub Actions
+
+  deploy-staging: # ID другої job: копіювання збірки у staging-середовище
+    needs: build # Очікує завершення job build
+    if: needs.build.result == 'success' # Виконується лише після успішної job build
+    runs-on: ubuntu-latest # Окремий GitHub-hosted runner з Ubuntu
+    steps: # Кроки job deploy-staging
+      - name: Deploy artifact over SSH # Копіювання файлів на віддалений сервер через SSH
+        uses: appleboy/scp-action@master # Викликає SCP action із гілки master
+        with: # Параметри action копіювання файлів
+          host: ${{ secrets.STAGING_HOST }} # Адреса сервера із secret STAGING_HOST
+          username: ${{ secrets.STAGING_USER }} # Користувач SSH із secret STAGING_USER
+          key: ${{ secrets.STAGING_SSH_KEY }} # Приватний SSH-ключ із secret STAGING_SSH_KEY
+          port: ${{ secrets.STAGING_PORT }} # SSH-порт із secret STAGING_PORT
+          source: "dist/*" # Файли збірки всередині каталогу dist
+          target: "/opt/app/staging" # Цільовий каталог на віддаленому сервері
+```
+
+### Залежності між jobs, outputs та файли збірки
+
+`needs: build` задає залежність між jobs. У цьому прикладі умова `if: needs.build.result == 'success'` явно повторює стандартну поведінку: залежна job запускається після успішного завершення `build`.
+
+Крок `summary` записує `status=ready` у `$GITHUB_OUTPUT`, а блок `outputs` публікує це значення як output job `build`. У залежній job його можна прочитати через `${{ needs.build.outputs.build_status }}`. У наведеному YAML це значення оголошено, але ще не використано.
+
+**Для працездатного деплою потрібно передати `dist/` між jobs.** Кожна з цих jobs отримує окремий GitHub-hosted runner. `needs` передає залежність, а job outputs — значення; файли робочого каталогу вони не копіюють. Тому в наданому прикладі `deploy-staging` не матиме створеної в `build` папки `dist/`.
+
+Потрібно додати збереження `dist/` через `actions/upload-artifact` після збирання та завантаження того самого артефакту через `actions/download-artifact` у каталог `dist/` перед SCP-кроком у `deploy-staging`.
+
+SSH-секрети задаються в налаштуваннях репозиторію: **Settings → Secrets and variables → Actions**. Копіювання файлів саме по собі не запускає та не перезапускає застосунок. У прикладі збережено надані версії actions і Node.js; `@master` посилається на рухому гілку action.
+
+## 14. Неточності та застарілі твердження презентації
 
 | На слайдах | Що слід врахувати |
 |---|---|
