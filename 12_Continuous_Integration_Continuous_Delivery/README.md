@@ -197,4 +197,4 @@ git push -u origin ci-demo
 
 ## Теоретичні матеріали
 
-[Конспект презентації: Continuous Integration / Continuous Delivery](note.md).
+[Конспект: Continuous Integration / Continuous Delivery](note.md).

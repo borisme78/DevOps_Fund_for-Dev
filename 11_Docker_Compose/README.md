@@ -135,4 +135,4 @@ docker compose down
 
 ## Теоретичні матеріали
 
-[Конспект презентації: Docker Compose, Kubernetes і Minikube](note.md).
+[Конспект: Docker Compose, Kubernetes і Minikube](note.md).

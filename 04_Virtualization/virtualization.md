@@ -88,7 +88,7 @@
 ### Популярні гіпервізори
 Xen, Linux KVM, Microsoft Hyper-V, VMware ESXi (безкоштовний), Oracle VirtualBox, VMware Workstation Player, OpenVZ, Lguest, Xvisor, SmartOS.
 
-Для Mac на чипах Apple (M1, M2): **Xen Project, QEMU, VirtualBox** (на момент слайдів VirtualBox для Arm64 був developer preview).
+Для Mac на чипах Apple (M1, M2): **Xen Project, QEMU, VirtualBox**.
 
 ---
 
@@ -113,7 +113,7 @@ Xen, Linux KVM, Microsoft Hyper-V, VMware ESXi (безкоштовний), Oracl
 - Втрата одного хоста не зачіпає сервери, якщо середовище побудоване правильно.
 - Хости можна додавати й виймати для обслуговування майже без простою.
 
-> Слайд про «типи VM» змішує різні поняття: Windows/Linux/Mac VM це повноцінні ОС у гіпервізорі, а **Java VM** та **Python VM** це програмні середовища виконання коду, які не мають стосунку до гіпервізорів.
+> Варто розрізняти типи VM: Windows/Linux/Mac VM це повноцінні ОС у гіпервізорі, а **Java VM** та **Python VM** це програмні середовища виконання коду, які не мають стосунку до гіпервізорів.
 
 ---
 
@@ -130,7 +130,7 @@ Xen, Linux KVM, Microsoft Hyper-V, VMware ESXi (безкоштовний), Oracl
 4. Логи
 5. Putty (SSH-клієнт для Windows)
 
-### Параметри VM (приклад зі слайда)
+### Параметри VM (приклад)
 - ОС: Ubuntu 64-bit
 - Пам'ять: 2048 МБ
 - Диск: файл `.vdi` (10 ГБ)
@@ -185,7 +185,7 @@ ssh -p 2222 user@127.0.0.1     # SSH у VM через переадресован
 ```cmd
 ipconfig /all
 ```
-Показує віртуальний адаптер *VirtualBox Host-Only Ethernet Adapter*. На слайді в нього адреса `169.254.x.x`, тобто **link-local** (автоконфігурація): адаптер не отримав адресу від DHCP. Це ознака того, що DHCP-сервер Host-only мережі не працює або вимкнений.
+Показує віртуальний адаптер *VirtualBox Host-Only Ethernet Adapter*. Адреса `169.254.x.x` означає **link-local** (автоконфігурація): адаптер не отримав адресу від DHCP. Це ознака того, що DHCP-сервер Host-only мережі не працює або вимкнений.
 
 ---
 
